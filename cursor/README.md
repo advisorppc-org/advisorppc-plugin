@@ -26,9 +26,9 @@ When this plugin is installed, Cursor shows the server as `plugin-advisorppc-adv
 
 ## Where it runs
 
-Install from the Marketplace. That install is what the editor, the CLI, and Hosted Cloud Agents load. Hosted Cloud Agents do not read `~/.cursor/mcp.json`. The hand-added file above is for the editor and the CLI.
+Install from the Marketplace. Hosted Cloud Agents load only the plugins installed for your account and team. They do not read `~/.cursor/mcp.json`. The hand-added file above is for the editor and the CLI.
 
-A local copy in `~/.cursor/plugins/local` is a different path. In the editor and the CLI, a local plugin and a Marketplace plugin with the same name both load, so remove or rename one while you test. On a self-hosted worker, the local plugin wins, and only a command (stdio) server inside it runs. This plugin has no local server, so a worker needs the Marketplace install, not a local copy. See https://cursor.com/docs/plugins and https://cursor.com/docs/mcp.
+A copy in `~/.cursor/plugins/local` loads in the editor, the CLI, and on self-hosted workers only where local plugin imports are allowed. On Enterprise that switch is off by default: Dashboard, Settings, Security & Identity, Marketplace and Plugins, Allow Local Plugin Imports. In the editor and the CLI, a local plugin and a Marketplace plugin with the same name both load, so remove or rename one while you test. On a worker, the local plugin wins, and only a command (stdio) server inside it runs. This plugin has no local server, so a worker needs the Marketplace install, not a local copy. See https://cursor.com/docs/plugins and https://cursor.com/docs/mcp.
 
 ## Use
 
