@@ -6,19 +6,16 @@ the plugin manifest and bundled skills.
 
 ## [0.3.8] - 2026-11-28
 
-- README: new "What this plugin runs, sends and fetches" section that states
-  the one declared connector, the static report file the dashboard skill
-  writes, and the links skills may hand over.
-- `ppc-reporting`: when no artifact tool is available, the report is saved as
-  one HTML file and its path is given to the user; Claude no longer opens it.
-- `getting-connected`: the SSH port-forward example is removed from the
-  headless login steps.
-- `getting-connected`: Claude runs no command. `/mcp`, `/plugin`, restarting
-  and the headless login are described as steps for the user. The Google
-  identity is chosen by the user in the dashboard; Claude never switches it.
-  Checkout and billing pages are named as Stripe-hosted.
-- `ppc-reporting`: before publishing or saving a dashboard, Claude says what
-  it will contain and where it goes, and waits for a clear yes.
+- The README and plugin descriptions disclose what the hosted connector
+  can send, publish, remove, change about access, and do with ad budgets and
+  billing. The README describes the destinations and confirmation steps.
+- `getting-connected` documents user-run login steps, dashboard Google
+  identity selection, and the correct billing destinations. Checkout goes
+  to Stripe. Billing management and cancellation start on AdvisorPPC pages.
+- `ppc-reporting` uses the read dispatcher for Search Console comparisons and
+  Tag Manager triggers. Dashboards can cover connected platforms without
+  Google Ads. Before creating an Artifact or saving one local HTML file,
+  Claude shows what it will contain and where it will go, then asks for approval.
 
 ## [0.3.7] - 2026-11-26
 
