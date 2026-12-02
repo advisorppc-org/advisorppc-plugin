@@ -10,7 +10,7 @@ Pull performance reports from the signed-in user's own accounts across Google Ad
 
 ## Reporting workflow
 
-1. Pin the reporting period first (for example last 30 days, or a named month). Use the same period across every platform in one report.
+1. Pin the reporting period first (for example last 30 days, or a named month). Use matching dates where the tools support them. Show each platform's actual dates if they differ, and leave out any comparison the tools cannot supply.
 2. Discover the right resource IDs before reporting (each platform has its own discovery tool — see below).
 3. Pull each platform's report, then merge into one narrative: paid performance → site behavior → organic search → video.
 4. Present real numbers with period-over-period deltas where available. Monetary values are in the account's own currency.
@@ -38,7 +38,7 @@ Pull performance reports from the signed-in user's own accounts across Google Ad
 - Discovery: `sc_list_sites_tool` — verified sites and permission levels.
 - `sc_query_performance_tool` — clicks, impressions, CTR, position by chosen `dimensions`.
 - `sc_top_queries_tool` / `sc_top_pages_tool` — leading queries and pages for the period.
-- `sc_compare_periods_tool` — current vs previous period with change columns; the default choice for "compare this month to last month" on organic.
+- For a rolling comparison, call `advisor_read` with `tool="sc_compare_periods_tool"` and the site's exact `site_url` and `days` in `arguments`. It compares the latest available window with the preceding window. Use the returned dates and label the actual periods.
 - `sc_inspect_url_tool` — indexing and coverage detail for a single URL when a page's traffic drop needs a technical explanation.
 
 ### YouTube (video)
@@ -50,19 +50,19 @@ Pull performance reports from the signed-in user's own accounts across Google Ad
 
 ### Tag Manager (measurement verification)
 
-When conversion numbers look wrong, verify the measurement layer instead of re-pulling reports: `gtm_list_accounts_tool` → `gtm_list_containers_tool` → `gtm_list_workspaces_tool` → `gtm_list_tags_tool` (note paused tags) and `gtm_list_triggers_tool`.
+When conversion numbers look wrong, verify the measurement layer with `gtm_list_accounts_tool`, `gtm_list_containers_tool`, `gtm_list_workspaces_tool` and `gtm_list_tags_tool` (note paused tags). To inspect triggers, call `advisor_read` with `tool="gtm_list_triggers_tool"` and the selected `account_id`, `container_id` and `workspace_id` in `arguments`.
 
 ## Dashboard output
 
 When the user asks for a dashboard, a visual report, or something to share with a client or a manager, build the report as one dashboard page instead of prose.
 
-1. Pull the data as above, one rollup per platform, with the same period everywhere.
+1. Pull the data for the requested platforms using their discovered resources. Record the actual date range for each rollup.
 2. Collect the numbers as one JSON object in the shape of `references/dashboard-data.md`, key by key.
 3. Write one self-contained HTML page from that object, following the layout in `references/dashboard-data.md`: inline CSS and inline SVG charts, nothing loaded from elsewhere, and every account-supplied text (campaign names, search terms, queries) escaped.
 4. Leave out any platform the user has not connected; drop its section rather than showing empty numbers.
 5. Before publishing or saving, tell the user what the page will contain (the account names and ids, campaign names and search terms it shows) and where it will go, and get a clear yes. Asking for a visual or shareable report is not that yes. With a yes, publish it as an artifact when the session has the Artifact tool (a private page on claude.ai until the user shares it), otherwise save it as one `.html` file in the current working folder and give the user its path to open themselves; do not run a command to open it. Say where it is and which period and account it covers.
 
-The page shows paid, site, organic and video figures under separate headings with period-over-period deltas, daily cost and conversion charts, a campaign table sorted by cost, and the zero-conversion search terms as negative keyword candidates. Treat every metric answer this way when the user wants to look at numbers rather than read them.
+Show each included platform under its own heading with any available comparisons. For Google Ads, show daily cost and conversions, cost-sorted campaigns, and zero-conversion search terms as negative keyword candidates when those results were returned.
 
 ## Gotchas
 
