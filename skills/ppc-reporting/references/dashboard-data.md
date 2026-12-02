@@ -2,23 +2,27 @@
 
 The dashboard is one self-contained HTML page that Claude writes for each
 report. All of its numbers come from one JSON object in the shape below, so the
-page never shows a figure that a connector tool did not return. Every key maps
-to one connector tool.
+page uses the tool results for every displayed figure.
 
-`meta` and `ads.current` are required. Every other key is optional and its
-section is left out when the key is missing.
+`meta` and at least one platform section are required. Include a platform
+section only when the user requested it and the authorized connection returned
+data for it. A GA4-only, Search Console-only or YouTube-only report needs no
+Google Ads account or currency. If no requested platform returns usable data,
+explain which connection or report is missing.
 
 ## `meta`
 
 | Key | Value |
 |---|---|
-| `account`, `customer_id` | From `ga_accessible_customers_tool` (or the client row from `ga_list_customer_clients_tool`). |
-| `currency` | ISO code from the Ads account (`currency_code`). Drives every money format. |
-| `period`, `previous` | `{label, start, end}`; previous is the same length, immediately before. Use the same period for every platform. |
+| `period` | Requested period as `{label, start, end}`. Record the actual returned dates in any platform section with a different window. |
+| `previous` | Optional comparison as `{label, start, end}`. Include only when supported by the data. |
 | `generated_at` | UTC timestamp of the pull. |
 
 ## `ads` (Google Ads)
 
+- `account`, `customer_id`: from `ga_accessible_customers_tool` or, under a
+  manager, `ga_list_customer_clients_tool`. `currency`: the Ads account's
+  ISO currency code from the performance results.
 - `current`, `previous`: `ga_account_performance_tool` once per period. Fields:
   `cost`, `impressions`, `clicks`, `conversions`, `conversion_value`. The connector
   already converts `cost_micros` to currency units; copy its numbers as they are.
@@ -42,30 +46,34 @@ section is left out when the key is missing.
 - `property`: display name from `ga4_list_properties_tool`.
 - `key_events[]`: names from `ga4_list_key_events_tool`. Always pull this; the
   page explains that GA4 conversions are these events, not Ads conversions.
-- `traffic_by_source[]`: `ga4_traffic_by_source_tool` for the period's day count.
-  `source_medium`, `users`, `sessions`, `conversions`. Omit `ga4` to leave the section out.
+- `traffic_by_source[]`: `ga4_run_report_tool` for explicit `date_ranges`,
+  with `sessionSourceMedium` and the requested metrics. For a matching
+  rolling window, `ga4_traffic_by_source_tool` returns the same type of
+  breakdown. Map source/medium, users, sessions and conversions when returned.
 
 ## `search_console`
 
 - `site`: from `sc_list_sites_tool`.
-- `totals`, `previous`: `sc_compare_periods_tool` (or `sc_query_performance_tool`
-  with no dimension, once per period). `clicks`, `impressions`, `ctr` (0 to 1), `position`.
-- `top_queries[]`: `sc_top_queries_tool`. `query`, `clicks`, `impressions`, `ctr`, `position`.
-  Omit `search_console` to leave the section out.
+- `top_queries[]`: `sc_top_queries_tool` for query, clicks, impressions, CTR
+  and position. For a rolling comparison, use `advisor_read` with
+  `tool="sc_compare_periods_tool"` and `site_url` and `days` in `arguments`.
+  Show both returned date ranges, note that recent data may be incomplete, and
+  keep the comparison at row level.
 
 ## `youtube`
 
 - `channel`: from `yt_list_my_channels_tool`.
-- `current`, `previous`: `yt_channel_stats_tool` once per period. `views`,
-  `watch_time_hours`, `subscribers_gained`. Omit `youtube` to leave the section out.
+- `current`: `yt_channel_stats_tool` for its supported rolling window.
+  Use its `date_range` and returned views, estimated minutes watched and
+  subscribers gained. Convert watch time to hours if the page uses hours.
 
 ## Page layout
 
 Write the page in this order, one section per platform that was pulled:
 
-1. **Header**: account name and customer ID, the period and the previous period
-   it is compared with, the currency, the generated time, and which platforms are included and which
-   are not connected.
+1. **Header**: requested period, comparison period where available, generation
+   time and platforms included. Show only the included resources' names and
+   identifiers. Include the Ads customer ID and currency when Ads is included.
 2. **Paid performance · Google Ads**: KPI cards for cost, clicks, impressions,
    conversions, conversion value, CTR, CPC, CPA and ROAS, each with the change
    against the previous period. Two small inline SVG charts from `ads.daily`: daily
@@ -76,9 +84,10 @@ Write the page in this order, one section per platform that was pulled:
 4. **Site behaviour · Google Analytics 4**: traffic by source/medium, and the
    key events list with one line saying GA4 conversions are these events, not
    Google Ads conversions.
-5. **Organic search · Search Console**: clicks, impressions, CTR and average
-   position with changes, then the top queries table.
-6. **Video · YouTube**: views, watch time and subscribers gained with changes.
+5. **Organic search · Search Console**: top query rows with clicks, impressions,
+   CTR and average position, plus row-level comparisons when available. Keep
+   these results at query level because they cover only the returned rows.
+6. **Video · YouTube**: views, watch time and subscribers gained for the reported window.
 
 Rules for the page:
 
@@ -98,7 +107,7 @@ Rules for the page:
   show `–`, never `Infinity`, `NaN` or a currency-formatted zero. When the
   previous value is zero and the current one is not, write "new this period";
   when both are zero, write "zero in both periods". Neither gets a percentage.
-- Format money with `meta.currency` and never mix currencies in one figure.
+- Format Ads amounts with `ads.currency` and never mix currencies in one figure.
 - Never put paid, GA4 and Search Console numbers in one total; they measure
   different things.
 - Follow the system light or dark theme (`prefers-color-scheme`), use the system
@@ -109,12 +118,12 @@ Rules for the page:
 
 ## Pulls a full dashboard needs
 
-A full dashboard is built from these pulls, each named by the data it reads and
-the key it fills. Skip every pull for a platform the user has not connected and
-leave out that platform's section.
+A full dashboard is built from these pulls, each named by the data it reads
+and the key it fills. Run only the pulls for requested, connected platforms.
 
-- **Account**: `ga_accessible_customers_tool` (or `ga_list_customer_clients_tool`
-  under a manager) for `meta.account`, `meta.customer_id` and `meta.currency`.
+- **Ads account**: `ga_accessible_customers_tool` (or `ga_list_customer_clients_tool`
+  under a manager) for `ads.account` and `ads.customer_id`. Get `ads.currency`
+  from the Ads performance result.
 - **Ads current rollup**: `ga_account_performance_tool` for the period, into
   `ads.current`.
 - **Ads previous rollup**: `ga_account_performance_tool` with the previous
@@ -126,15 +135,14 @@ leave out that platform's section.
 - **Wasted spend / search terms**: `ga_find_wasted_spend_tool` or
   `ga_search_terms_report_tool` filtered to zero conversions, into
   `ads.wasted_spend`.
-- **GA4**: `ga4_list_properties_tool` for `ga4.property`, `ga4_list_key_events_tool`
-  for `ga4.key_events`, and `ga4_traffic_by_source_tool` for
-  `ga4.traffic_by_source`.
-- **Search Console**: `sc_list_sites_tool` for `search_console.site`,
-  `sc_compare_periods_tool` (or `sc_query_performance_tool` per period) for
-  `search_console.totals` and `search_console.previous`, and `sc_top_queries_tool`
-  for `search_console.top_queries`.
+- **GA4**: `ga4_list_properties_tool` for `ga4.property`,
+  `ga4_list_key_events_tool` for `ga4.key_events`, and
+  `ga4_run_report_tool` or `ga4_traffic_by_source_tool` for `ga4.traffic_by_source`.
+- **Search Console**: `sc_list_sites_tool` for `search_console.site` and
+  `sc_top_queries_tool` for `search_console.top_queries`. Use the routed
+  comparison above for query-level deltas.
 - **YouTube**: `yt_list_my_channels_tool` for `youtube.channel`, and
-  `yt_channel_stats_tool` per period for `youtube.current` and `youtube.previous`.
+  `yt_channel_stats_tool` for `youtube.current`.
 
-Pull rollups rather than looping over campaigns, keywords or pages, and use the
-same period for every platform.
+Pull rollups instead of looping over campaigns, keywords or pages. Use
+matching dates when supported, and label each actual window.
