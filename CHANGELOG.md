@@ -4,6 +4,19 @@ All notable changes to the AdvisorPPC plugin are documented here. The hosted
 connector is continuously deployed and versioned separately; entries here cover
 the plugin manifest and bundled skills.
 
+## [0.3.8] - 2026-11-28
+
+- The README and plugin descriptions disclose what the hosted connector
+  can send, publish, remove, change about access, and do with ad budgets and
+  billing. The README describes the destinations and confirmation steps.
+- `getting-connected` documents user-run login steps, dashboard Google
+  identity selection, and the correct billing destinations. Checkout goes
+  to Stripe. Billing management and cancellation start on AdvisorPPC pages.
+- `ppc-reporting` uses the read dispatcher for Search Console comparisons and
+  Tag Manager triggers. Dashboards can cover connected platforms without
+  Google Ads. Before creating an Artifact or saving one local HTML file,
+  Claude shows what it will contain and where it will go, then asks for approval.
+
 ## [0.3.7] - 2026-11-26
 
 - Dashboard page rules (`ppc-reporting`): the page Claude writes is now plain
