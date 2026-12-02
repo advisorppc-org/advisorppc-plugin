@@ -20,7 +20,7 @@ For a Google Ads connection, call `ga_accessible_customers_tool` with no inputs 
 ## Plans
 
 - **Free plan**: read-only provider tools, no card required. AdvisorPPC account setup, settings and support tools are available separately. Prefer rollup report tools over per-entity loops to make the allowance go further.
-- **Paid plans**: unlock change tools (budget and campaign management) and larger allowances.
+- **Paid plans** include larger allowances. On eligible plans or add-ons, the connector can change ad delivery and spend, send reports or business messages, publish content, remove platform resources, and grant GA4 access where the platform connection and provider permissions allow. AdvisorPPC account setup, settings and support are available on Free and paid plans. See [What the hosted connector can change](../../README.md#what-the-hosted-connector-can-change).
 - **Showing the plan and availability**: call `plan_tool` with action `"status"`. It returns the current plan and what it includes. For Free or an eligible trial it can show whether calls are available and when the allowance resets. Use the returned status and avoid guessing a remaining call count.
 - Never state a plan name, price, trial, discount, allowance or date that a tool result or the user did not give you.
 - When a tool result refuses a call for plan reasons, report the reason to the user verbatim, and offer the plan steps below only if the user wants them.
