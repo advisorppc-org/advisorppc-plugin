@@ -38,7 +38,7 @@ Pull performance reports from the signed-in user's own accounts across Google Ad
 - Discovery: `sc_list_sites_tool` — verified sites and permission levels.
 - `sc_query_performance_tool` — clicks, impressions, CTR, position by chosen `dimensions`.
 - `sc_top_queries_tool` / `sc_top_pages_tool` — leading queries and pages for the period.
-- For a rolling comparison, call `advisor_read` with `tool="sc_compare_periods_tool"` and the site's exact `site_url` and `days` in `arguments`. It compares the latest available window with the preceding window. Use the returned dates and label the actual periods.
+- For a rolling comparison, call `advisor_read` with `tool="sc_compare_periods_tool"` and the site's exact `site_url` and `days` in `arguments`. It compares a rolling window ending today with the preceding window. Show the two returned date ranges and mention that recent Search Console data may be incomplete.
 - `sc_inspect_url_tool` — indexing and coverage detail for a single URL when a page's traffic drop needs a technical explanation.
 
 ### YouTube (video)
@@ -67,6 +67,6 @@ Show each included platform under its own heading with any available comparisons
 ## Gotchas
 
 - Paid (Ads), behavioral (GA4), and organic (Search Console) numbers measure different things — never sum them; present each channel under its own heading.
-- The Free plan is read-only with no card required; `plan_tool` with action `"status"` shows the plan and what is left. Pull one rollup per platform rather than looping over entities, and use `limit`/`row_limit` parameters.
+- Free includes read-only provider tools with no card required. AdvisorPPC account management and support tools are available separately. `plan_tool` with action `"status"` shows plan details and any available allowance status. Pull one rollup per platform rather than looping over entities, and use `limit`/`row_limit` parameters.
 - **From a finding to a change**: this skill only reads and proposes; it never applies a change itself. When the user asks to apply a fix, follow "Applying a change and plans" in the `getting-connected` skill.
 - GA4 conversions depend on configured key events — confirm with `ga4_list_key_events_tool` before comparing GA4 conversions to Ads conversions.

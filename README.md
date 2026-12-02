@@ -84,8 +84,8 @@ Or interactively inside Claude Code:
 Try one of these requests after connecting the relevant platform:
 
 - “Audit my selected Google Ads account for wasted spend over the last 30 days.”
-- “Compare my verified Search Console property's last 28 days with the previous
-  28 days.”
+- “Compare the two rolling Search Console windows for my verified property
+  using a 28-day setting. Show the actual dates returned for each window.”
 - “Build a GA4-only dashboard for last month and show me what it will contain
   before saving.”
 
@@ -125,8 +125,9 @@ the provider's own permissions and availability.
   change to a shared budget can affect every campaign using it.
 - **Send.** It can email your submitted support message to
   `support@advisorppc.com` with your sign-in address for replies, user ID and
-  plan. Its preview shows up to 500 characters of the message. Review the full
-  message before approving. Other available tools can email ad reports and
+  plan. Its preview shows up to 500 characters, and support sends are
+  limited to five attempts per 24 hours. Review the full message before
+  approving. Other available tools can email ad reports and
   alerts to your sign-in address or a workspace member,
   send replies or messages through connected business accounts, and send
   conversion events or audience lists to connected ad and analytics providers.
@@ -136,13 +137,13 @@ the provider's own permissions and availability.
   to other people according to the provider and the visibility you approve.
 - **Delete or remove.** It can remove provider resources such as Google Ads
   campaigns, ads and keywords, GA4 streams or key events, and YouTube videos
-  or playlists. Removals covered by the connector's permanent-removal gate
-  require three written confirmations, pause the resource where possible,
-  and wait 90 minutes before removal. Cancelling during that window can
-  restore the previous status, including resuming a paused ad. A confirmed
-  disconnect deletes the selected platform's saved AdvisorPPC grant, stopping
-  its tools until you reconnect. The accounts and data at the provider are
-  retained.
+  or playlists. Covered permanent removals require three written
+  confirmations. If scheduled, the resource can be paused immediately and
+  the response gives the removal time. The current hold is 90 minutes.
+  Cancelling during the hold can restore the previous status, including
+  resuming an ad paused for removal. A confirmed disconnect deletes the
+  selected platform's saved AdvisorPPC grant, stopping its tools until you
+  reconnect. The accounts and data at the provider are retained.
 - **Change access or settings.** It can choose a different linked login or
   working account, set defaults, lock account selection, and change saved
   preferences such as account emails. A Google identity change uses one of
@@ -158,9 +159,10 @@ the provider's own permissions and availability.
 
 Before a change, review the account, target, destination and proposed effect.
 You can decline or stop at the preview. The write dispatcher previews by
-default and only dispatches when confirmed. Some direct tools apply on the
-first call, so Claude asks for your approval before calling them. Some
-actions require additional approval.
+default and only dispatches when confirmed. Some direct tools change state on
+the first call. Tell Claude to show you the proposed change in chat and wait
+for your explicit approval before calling one. Some actions require additional
+approval.
 
 ## What the plugin runs and saves
 

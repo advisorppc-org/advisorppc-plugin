@@ -55,9 +55,10 @@ explain which connection or report is missing.
 
 - `site`: from `sc_list_sites_tool`.
 - `top_queries[]`: `sc_top_queries_tool` for query, clicks, impressions, CTR
-  and position. List results as query rows. For comparisons by query, use `advisor_read` with
+  and position. For a rolling comparison, use `advisor_read` with
   `tool="sc_compare_periods_tool"` and `site_url` and `days` in `arguments`.
-  Label the returned dates and keep the comparison at row level.
+  Show both returned date ranges, note that recent data may be incomplete, and
+  keep the comparison at row level.
 
 ## `youtube`
 
