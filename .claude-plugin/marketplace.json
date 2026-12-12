@@ -33,7 +33,7 @@
         "ppc-reporting",
         "ppc-dashboard"
       ],
-      "repository": "https://github.com/advisorppc-org/advisorppc-plugin",
+      "repository": "https://github.com/advisorppc/advisorppc-plugin",
       "license": "MIT",
       "version": "0.3.9"
     }

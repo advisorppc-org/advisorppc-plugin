@@ -8,6 +8,10 @@ the plugin manifest and bundled skills.
 
 - Listing icon: the listing icon moved into the manifest folder, where the
   plugin directory looks for it. The image itself is unchanged.
+- Listing fields: the repository and install references point to
+  `advisorppc/advisorppc-plugin`, the public copy the plugin directory reads.
+  The manifest adds a display name, and the README opens with a short
+  description of what the plugin does.
 
 ## [0.3.8] - 2026-11-28
 

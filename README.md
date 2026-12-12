@@ -2,13 +2,15 @@
 
 ![AdvisorPPC](assets/logo-192.png)
 
-# AdvisorPPC for Claude Code
+# AdvisorPPC
 
-**Work on your real ad accounts from Claude Code.**
+**Audit Google Ads and report on Google Analytics 4, Search Console, Tag Manager and YouTube from Claude.**
 
-Audit Google Ads campaigns, report across Google Analytics 4 and Search Console,
-inspect Tag Manager, and review YouTube performance, all through one governed,
-hosted connector. No API keys in config. No local server to run.
+AdvisorPPC connects Claude to your own ad and analytics accounts through one
+hosted connector. It reads campaigns, search terms, traffic and tags to run
+audits and build reports. With the required plan and permissions, the connector
+can also change ad delivery and spend, send messages, publish or remove content,
+and change access. No API keys in config. No local server to run.
 
 [Website](https://advisorppc.com) · [Documentation](https://advisorppc.com/docs) · [Install](#install) · [Plans](#plans) · [Security](SECURITY.md) · [Support](SUPPORT.md)
 
@@ -28,7 +30,7 @@ The hosted connector can also carry out the actions described below when your
 plan and connected account permit them. See [what the hosted connector can
 change](#what-the-hosted-connector-can-change) before approving a change.
 
-This repository is the official distribution point for the plugin. It contains
+This repository is where the plugin is published. It contains
 the plugin manifest, the marketplace definition, and the bundled skills. The
 connector itself runs as a hosted service at `mcp.advisorppc.com`, operated by
 Advisor Media.
@@ -60,14 +62,14 @@ Advisor Media.
 From the terminal:
 
 ```
-claude plugin marketplace add advisorppc-org/advisorppc-plugin
+claude plugin marketplace add advisorppc/advisorppc-plugin
 claude plugin install advisorppc@advisorppc
 ```
 
 Or interactively inside Claude Code:
 
 ```
-/plugin marketplace add advisorppc-org/advisorppc-plugin
+/plugin marketplace add advisorppc/advisorppc-plugin
 /plugin install advisorppc@advisorppc
 ```
 
