@@ -57,17 +57,29 @@ jobs:
 
           # Only tags whose commit is in main's history are published, so a
           # tag can never carry code that did not pass review on main. Other
-          # tags are skipped and the job is failed after the push, by name.
+          # tags are skipped and named, and the job fails. Any git error while
+          # listing or checking tags stops the job before anything is pushed.
+          if ! tag_refs=$(git for-each-ref --format='%(refname)' refs/tags); then
+            echo "::error::could not list tags; nothing was pushed"
+            exit 1
+          fi
           tags=()
           skipped=()
           while IFS= read -r ref; do
-            if commit=$(git rev-parse -q --verify "${ref}^{commit}") &&
-               git merge-base --is-ancestor "$commit" refs/heads/main; then
-              tags+=("${ref}:${ref}")
-            else
+            [ -n "$ref" ] || continue
+            if ! commit=$(git rev-parse -q --verify "${ref}^{commit}"); then
               skipped+=("${ref#refs/tags/}")
+              continue
             fi
-          done < <(git for-each-ref --format='%(refname)' refs/tags)
+            rc=0
+            git merge-base --is-ancestor "$commit" refs/heads/main || rc=$?
+            case "$rc" in
+              0) tags+=("${ref}:${ref}") ;;
+              1) skipped+=("${ref#refs/tags/}") ;;
+              *) echo "::error::could not check tag ${ref#refs/tags/} against main (git exit $rc); nothing was pushed"
+                 exit 1 ;;
+            esac
+          done <<< "$tag_refs"
 
           # Trust only GitHub's published host keys (api.github.com/meta,
           # ssh_keys); -F /dev/null and the empty global file keep any other
@@ -92,10 +104,17 @@ jobs:
           # same name points elsewhere) the whole push is refused and the job
           # fails; it is never overwritten.
           target=git@github.com:advisorppc/advisorppc-plugin.git
-          git push --atomic "$target" refs/heads/main:refs/heads/main "${tags[@]}"
-          echo "pushed main and ${#tags[@]} tag(s)"
+          push_rc=0
+          git push --atomic "$target" refs/heads/main:refs/heads/main "${tags[@]}" || push_rc=$?
 
+          # Skipped tags are reported whatever the push did; a refused push
+          # keeps its own exit status as the job result.
           if [ "${#skipped[@]}" -gt 0 ]; then
             echo "::error::tags not in main's history were not pushed: ${skipped[*]}"
-            exit 1
           fi
+          if [ "$push_rc" -ne 0 ]; then
+            echo "::error::push to the copy failed (git exit $push_rc)"
+            exit "$push_rc"
+          fi
+          echo "pushed main and ${#tags[@]} tag(s)"
+          [ "${#skipped[@]}" -eq 0 ]
