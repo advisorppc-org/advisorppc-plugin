@@ -9,6 +9,9 @@
 # never see the secret. Pushes are plain fast-forwards: if the copy ever has
 # history this repository does not, the push is refused and the job fails
 # loudly instead of overwriting it.
+#
+# This file is itself copied to the target repository, so the job is guarded
+# to run only here and only on main; in the copy and in forks it is skipped.
 name: Mirror to advisorppc/advisorppc-plugin
 
 on:
@@ -25,6 +28,7 @@ concurrency:
 
 jobs:
   mirror:
+    if: github.repository == 'advisorppc-org/advisorppc-plugin' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -57,7 +61,10 @@ jobs:
           KEYS
           eval "$(ssh-agent -s)" > /dev/null
           trap 'ssh-agent -k > /dev/null' EXIT
-          ssh-add - <<< "$MIRROR_DEPLOY_KEY" 2> /dev/null
+          if ! ssh-add - <<< "$MIRROR_DEPLOY_KEY" 2> /dev/null; then
+            echo "::error::MIRROR_DEPLOY_KEY could not be loaded as an SSH private key; nothing was pushed"
+            exit 1
+          fi
           export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=20"
           target=git@github.com:advisorppc/advisorppc-plugin.git
           git push "$target" refs/heads/main:refs/heads/main
