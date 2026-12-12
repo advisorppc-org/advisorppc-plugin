@@ -2,8 +2,10 @@
 # (main and tags). Both directory listings read one of the two repositories.
 #
 # Needs a deploy key with write access on the target repository; its private
-# half lives in the secret MIRROR_DEPLOY_KEY here. Until that secret exists
-# the job stops at the first step without pushing anything.
+# half lives in MIRROR_DEPLOY_KEY, a secret of the environment "mirror" limited
+# to main (not a repository secret, which any branch's workflow could read).
+# Until that secret exists the job stops at the first step without pushing
+# anything.
 #
 # Only a push to main (or a manual run) starts it, so pull requests and forks
 # never see the secret. Pushes are plain fast-forwards: if the copy ever has
@@ -29,6 +31,7 @@ concurrency:
 jobs:
   mirror:
     if: github.repository == 'advisorppc-org/advisorppc-plugin' && github.ref == 'refs/heads/main'
+    environment: mirror
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
