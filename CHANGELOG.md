@@ -4,6 +4,11 @@ All notable changes to the AdvisorPPC plugin are documented here. The hosted
 connector is continuously deployed and versioned separately; entries here cover
 the plugin manifest and bundled skills.
 
+## [0.3.9] - 2026-12-12
+
+- Listing icon: the listing icon moved into the manifest folder, where the
+  plugin directory looks for it. The image itself is unchanged.
+
 ## [0.3.8] - 2026-11-28
 
 - The README and plugin descriptions disclose what the hosted connector
