@@ -7,7 +7,7 @@ the plugin manifest and bundled skills.
 ## [0.3.9] - 2026-12-12
 
 - Listing icon: the listing icon moved into the manifest folder, where the
-  plugin directory looks for it. The image itself is unchanged.
+  plugin directory looks for it, and is now the AdvisorPPC hexagon mark.
 - Listing fields: the repository and install references point to
   `advisorppc/advisorppc-plugin`, the public copy the plugin directory reads.
   The manifest adds a display name, and the README opens with a short
