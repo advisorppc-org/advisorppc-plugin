@@ -77,6 +77,9 @@ jobs:
               0) tags+=("${ref}:${ref}") ;;
               1) skipped+=("${ref#refs/tags/}") ;;
               *) echo "::error::could not check tag ${ref#refs/tags/} against main (git exit $rc); nothing was pushed"
+                 if [ "${#skipped[@]}" -gt 0 ]; then
+                   echo "::error::tags already found not in main's history: ${skipped[*]}"
+                 fi
                  exit 1 ;;
             esac
           done <<< "$tag_refs"
@@ -92,7 +95,8 @@ jobs:
           KEYS
 
           eval "$(ssh-agent -s)" > /dev/null
-          trap 'ssh-agent -k > /dev/null' EXIT
+          # Cleanup must never replace the step's own exit status.
+          trap 'rc=$?; ssh-agent -k > /dev/null 2>&1 || true; exit "$rc"' EXIT
           if ! ssh-add - <<< "$MIRROR_DEPLOY_KEY" 2> /dev/null; then
             echo "::error::MIRROR_DEPLOY_KEY could not be loaded as an SSH private key; nothing was pushed"
             exit 1
