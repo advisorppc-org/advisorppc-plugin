@@ -55,6 +55,14 @@ jobs:
         run: |
           set -euo pipefail
 
+          # The job's `if` compares without regard to case, so refs/heads/Main
+          # would pass it; check repository and branch exactly before the key
+          # is touched.
+          [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_REPOSITORY" = "advisorppc-org/advisorppc-plugin" ] || {
+            echo "::error::runs only on refs/heads/main of advisorppc-org/advisorppc-plugin (got $GITHUB_REF in $GITHUB_REPOSITORY); nothing was pushed"
+            exit 1
+          }
+
           # Only tags whose commit is in main's history are published, so a
           # tag can never carry code that did not pass review on main. Other
           # tags are skipped and named, and the job fails. Any git error while
