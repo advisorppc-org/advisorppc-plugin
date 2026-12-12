@@ -54,21 +54,48 @@ jobs:
           MIRROR_DEPLOY_KEY: ${{ secrets.MIRROR_DEPLOY_KEY }}
         run: |
           set -euo pipefail
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          # GitHub's published host keys (api.github.com/meta, ssh_keys).
-          cat > ~/.ssh/known_hosts <<'KEYS'
+
+          # Only tags whose commit is in main's history are published, so a
+          # tag can never carry code that did not pass review on main. Other
+          # tags are skipped and the job is failed after the push, by name.
+          tags=()
+          skipped=()
+          while IFS= read -r ref; do
+            if commit=$(git rev-parse -q --verify "${ref}^{commit}") &&
+               git merge-base --is-ancestor "$commit" refs/heads/main; then
+              tags+=("${ref}:${ref}")
+            else
+              skipped+=("${ref#refs/tags/}")
+            fi
+          done < <(git for-each-ref --format='%(refname)' refs/tags)
+
+          # Trust only GitHub's published host keys (api.github.com/meta,
+          # ssh_keys); -F /dev/null and the empty global file keep any other
+          # SSH configuration on the runner from widening that trust.
+          known_hosts="$RUNNER_TEMP/mirror_known_hosts"
+          cat > "$known_hosts" <<'KEYS'
           github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
           github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
           github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
           KEYS
+
           eval "$(ssh-agent -s)" > /dev/null
           trap 'ssh-agent -k > /dev/null' EXIT
           if ! ssh-add - <<< "$MIRROR_DEPLOY_KEY" 2> /dev/null; then
             echo "::error::MIRROR_DEPLOY_KEY could not be loaded as an SSH private key; nothing was pushed"
             exit 1
           fi
-          export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=20"
+          export GIT_SSH_COMMAND="ssh -F /dev/null -o UserKnownHostsFile=$known_hosts -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes -o IdentityAgent=$SSH_AUTH_SOCK -o BatchMode=yes -o ConnectTimeout=20"
+
+          # One atomic, non-forced push: main and every tag land together or
+          # not at all. If the copy has drifted (main diverged, or a tag of the
+          # same name points elsewhere) the whole push is refused and the job
+          # fails; it is never overwritten.
           target=git@github.com:advisorppc/advisorppc-plugin.git
-          git push "$target" refs/heads/main:refs/heads/main
-          git push "$target" --tags
+          git push --atomic "$target" refs/heads/main:refs/heads/main "${tags[@]}"
+          echo "pushed main and ${#tags[@]} tag(s)"
+
+          if [ "${#skipped[@]}" -gt 0 ]; then
+            echo "::error::tags not in main's history were not pushed: ${skipped[*]}"
+            exit 1
+          fi
