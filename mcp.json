@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "advisorppc": {
+      "type": "http",
+      "url": "https://mcp.advisorppc.com/mcp"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "advisorppc",
+  "version": "0.3.8",
+  "description": "Audit Google Ads and report across Google Analytics 4, Search Console, Tag Manager and YouTube. The hosted connector can also change ad delivery and spend, send messages, publish or remove content, and change access with the required permissions. Billing uses browser links.",
+  "author": {
+    "name": "Advisor Media Group LLC"
+  },
+  "homepage": "https://advisorppc.com",
+  "repository": "https://github.com/advisorppc-org/advisorppc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "google-ads",
+    "ppc",
+    "advertising",
+    "analytics",
+    "ga4",
+    "search-console",
+    "tag-manager",
+    "youtube",
+    "reporting",
+    "audit"
+  ],
+  "logo": "assets/logo.png"
+}

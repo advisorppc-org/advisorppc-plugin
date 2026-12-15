@@ -1,0 +1,29 @@
+name: validate-mcp-json
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-mcp-json:
+    # Trusted-actor guard: same-repo PRs, pushes, and the atmosphere-ai
+    # engineering fork that owns this PR. Other forks do not run.
+    if: >
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository ||
+      github.event.pull_request.head.repo.full_name == 'atmosphere-ai/advisorppc-plugin' ||
+      github.actor == 'atmosphere-ai'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Self-test mcp json validator
+        run: python3 .github/scripts/validate_mcp_json.py --self-test
+      - name: Validate MCP JSON and plugin.json mcpServers
+        run: python3 .github/scripts/validate_mcp_json.py
