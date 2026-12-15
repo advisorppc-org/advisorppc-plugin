@@ -1,0 +1,19 @@
+name: validate-mcp-json
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-mcp-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test mcp json validator
+        run: python3 .github/scripts/validate_mcp_json.py --self-test
+      - name: Validate every *mcp*.json
+        run: python3 .github/scripts/validate_mcp_json.py
