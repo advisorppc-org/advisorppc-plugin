@@ -56,6 +56,29 @@ def allowed_url_display() -> str:
     return f"{ALLOWED_SCHEME}://{ALLOWED_HOST} with path {paths} (exact match)"
 
 
+def required_lane_path(source: Path | None) -> str | None:
+    """Pin Claude Code and Cursor configs to their own MCP paths."""
+    if source is None:
+        return None
+    if source.name == ".mcp.json":
+        return "/claude"
+    if source.name == "mcp.json":
+        return "/mcp"
+    return None
+
+
+def describe_url_error(url: str, text: str, loc: str, source: Path | None) -> str:
+    line = line_of_needle(text, url)
+    where = f":{line}" if line else ""
+    if not allowed_mcp_url(url):
+        return f"{loc}{where} is {url!r}; allowed: {allowed_url_display()}"
+    required = required_lane_path(source)
+    if required is not None and urlparse(url).path != required:
+        name = source.name if source is not None else "this file"
+        return f"{loc}{where} is {url!r}; {name} must use path {required}"
+    return ""
+
+
 def iter_strings(obj: Any) -> Iterable[str]:
     if isinstance(obj, str):
         yield obj
@@ -113,7 +136,12 @@ def is_agent_plugin_manifest(path: Path) -> bool:
     }
 
 
-def validate_document(data: Any, text: str, prefix: str = "") -> list[str]:
+def validate_document(
+    data: Any,
+    text: str,
+    prefix: str = "",
+    source: Path | None = None,
+) -> list[str]:
     errors: list[str] = []
     loc = f"{prefix}: " if prefix else ""
     if not isinstance(data, dict):
@@ -137,21 +165,17 @@ def validate_document(data: Any, text: str, prefix: str = "") -> list[str]:
             errors.append(f"{item}.url is required")
             continue
         checked_urls.add(url)
-        if not allowed_mcp_url(url):
-            line = line_of_needle(text, url)
-            where = f":{line}" if line else ""
-            errors.append(
-                f"{item}.url{where} is {url!r}; allowed: {allowed_url_display()}"
-            )
+        message = describe_url_error(url, text, f"{item}.url", source)
+        if message:
+            errors.append(message)
     for value in iter_strings(data):
         if value in checked_urls:
             continue
-        if is_absolute_http_url(value) and not allowed_mcp_url(value):
-            line = line_of_needle(text, value)
-            where = f":{line}" if line else ""
-            errors.append(
-                f"{loc}disallowed URL{where}: {value!r}; allowed: {allowed_url_display()}"
-            )
+        if not is_absolute_http_url(value):
+            continue
+        message = describe_url_error(value, text, f"{loc}disallowed URL", source)
+        if message:
+            errors.append(message)
     return errors
 
 
@@ -265,7 +289,7 @@ def validate_file(path: Path) -> list[str]:
         return [f"{path}: {exc}"]
     return [
         f"{path}: {message}" if not message.startswith(str(path)) else message
-        for message in validate_document(data, text, prefix=str(path))
+        for message in validate_document(data, text, prefix=str(path), source=path)
     ]
 
 
@@ -322,6 +346,7 @@ def run_self_test() -> int:
     cursor = {
         "mcpServers": {
             "advisorppc": {
+                "type": "http",
                 "url": "https://mcp.advisorppc.com/mcp",
             }
         }
@@ -396,6 +421,34 @@ def run_self_test() -> int:
             }
         },
         "/connector",
+    )
+    expect_fail(
+        ".mcp.json must use /claude",
+        {
+            ".mcp.json": {
+                "mcpServers": {
+                    "advisorppc": {
+                        "type": "http",
+                        "url": "https://mcp.advisorppc.com/mcp",
+                    }
+                }
+            }
+        },
+        ".mcp.json must use path /claude",
+    )
+    expect_fail(
+        "mcp.json must use /mcp",
+        {
+            "mcp.json": {
+                "mcpServers": {
+                    "advisorppc": {
+                        "type": "http",
+                        "url": "https://mcp.advisorppc.com/claude",
+                    }
+                }
+            }
+        },
+        "mcp.json must use path /mcp",
     )
     expect_fail(
         "cursor plugin missing mcp.json",
